@@ -1,19 +1,41 @@
-# CropDoctor static demo
+# CropDoctor
 
-This is a plain HTML, CSS, and JavaScript frontend based on the CropDoctor website. It has no PHP, build step, database, or server requirements.
+CropDoctor is a Laravel application for farmer accounts, crop-photo checks, scan history, and general soil-based crop suggestions.
+
+## Requirements
+
+- PHP 8.2 or newer with GD and SQLite/PDO SQLite enabled
+- Composer
+- Node.js and npm
 
 ## Run locally
 
-Open `index.html` in a browser. For local preview, you can also run `python -m http.server 8000` from this folder and visit `http://localhost:8000`.
+```sh
+composer install
+cp .env.example .env
+php artisan key:generate
+touch database/database.sqlite
+php artisan migrate
+php artisan storage:link
+npm install
+npm run build
+php artisan serve
+```
 
-## Deploy with GitHub Pages
+Open the URL printed by `php artisan serve`. To create the first administrator, register an account and set its `role` to `admin` in the `users` table. New registrations are farmers by default.
 
-1. Create a **public** GitHub repository and upload all files in this folder to its root. Keep the `images` folder alongside `index.html`.
-2. In the repository, open **Settings → Pages**.
-3. Under **Build and deployment**, choose **Deploy from a branch**.
-4. Choose the `main` branch and `/ (root)`, then click **Save**.
-5. Wait for the Pages deployment to finish. GitHub will show the website URL in the Pages settings.
+Run the automated checks with `php artisan test`.
 
-## Demo limitations
+## Features
 
-The site is static. Sign-in and registration do not create accounts. Crop photo selection only previews the image locally; it does not upload or diagnose it. Crop suggestions are illustrative educational samples, not agronomic advice. No user data is sent to or stored by the site.
+- Sign-up, sign-in, and sign-out backed by Laravel sessions and the database
+- Authenticated crop-photo checks with saved results and paginated history
+- Soil, growing-season, and water-based general crop suggestions in English and Urdu
+- Voice-assisted selections and spoken results where supported by the browser
+- Admin dashboard for reviewing scans and managing the disease reference list
+
+Crop-photo results use a basic color-based estimate, not an AI model or confirmed diagnosis. Crop suggestions are educational starting points, not guarantees. Consult a local agriculture expert before treatment or planting decisions.
+
+## Deployment
+
+This application requires a PHP host with writable Laravel storage, a configured database, the GD extension, and the web document root pointed at `public/`. After deployment, run `php artisan migrate --force` and `php artisan storage:link` from the application root. Set a unique `APP_KEY`, `APP_URL`, and production database/session settings in the host environment; never commit `.env`. GitHub Pages cannot run the PHP application. The optional Azure deployment workflow requires the `AZURE_WEBAPP_NAME` repository variable and `AZURE_WEBAPP_PUBLISH_PROFILE` secret, plus those Laravel production settings in App Service configuration.
